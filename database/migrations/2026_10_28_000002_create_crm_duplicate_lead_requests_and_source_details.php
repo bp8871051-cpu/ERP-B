@@ -54,9 +54,6 @@ return new class extends Migration
         ];
 
         $companies = DB::table('companies')->pluck('id')->toArray();
-        if (empty($companies)) {
-            $companies = [1];
-        }
 
         foreach ($companies as $compId) {
             foreach ($standardSources as $src) {
