@@ -69,7 +69,7 @@ class DatabaseSeeder extends Seeder
         );
 
         User::firstOrCreate(
-            ['email' => 'admin@gcps.com'],
+            ['email' => 'admin@gcpserp.com'],
             [
                 'company_id' => $company->id,
                 'name' => 'Super Admin',
