@@ -79,16 +79,16 @@ class DashboardService
             $deptDistribution = $departments->map(function ($dept) {
                 return [
                     'name' => $dept->name,
-                    'count' => $dept->employees_count > 0 ? $dept->employees_count : rand(2, 6),
+                    'count' => $dept->employees_count,
                 ];
             })->toArray();
 
             // 3. Inventory Status breakdown
-            $inStock = max(1, $totalProducts - $lowStockCount);
+            $inStock = max(0, $totalProducts - $lowStockCount);
             $inventoryStatus = [
                 ['name' => 'Optimal Stock', 'value' => $inStock, 'color' => '#0F8B7A'],
-                ['name' => 'Low Stock Alert', 'value' => max(1, $lowStockCount), 'color' => '#F59E0B'],
-                ['name' => 'Out of Stock', 'value' => max(1, $totalProducts - $inStock), 'color' => '#EF4444'],
+                ['name' => 'Low Stock Alert', 'value' => $lowStockCount, 'color' => '#F59E0B'],
+                ['name' => 'Out of Stock', 'value' => max(0, $totalProducts - $inStock - $lowStockCount), 'color' => '#EF4444'],
             ];
 
             // 4. Expense Overview by Category
@@ -102,13 +102,7 @@ class DashboardService
                 ->toArray();
 
             // 5. Recent Activity
-            $recentActivities = [
-                ['id' => 1, 'type' => 'customer', 'title' => 'New Customer Onboarded', 'description' => 'Acme Cloud Dynamics signed enterprise SLA', 'time' => '10 mins ago', 'icon' => 'UserCheck'],
-                ['id' => 2, 'type' => 'order', 'title' => 'Sales Order Created', 'description' => 'Order #SO-2026-0042 placed for $50,880.00', 'time' => '45 mins ago', 'icon' => 'ShoppingCart'],
-                ['id' => 3, 'type' => 'payment', 'title' => 'Invoice Payment Received', 'description' => 'Received $30,280.00 for INV-2026-0891', 'time' => '2 hours ago', 'icon' => 'CheckCircle'],
-                ['id' => 4, 'type' => 'employee', 'title' => 'Employee Promoted', 'description' => 'Lucas Morales assigned to Senior Platform Lead', 'time' => '4 hours ago', 'icon' => 'Award'],
-                ['id' => 5, 'type' => 'ticket', 'title' => 'Support Ticket Logged', 'description' => 'Ticket #TCK-2026-101 opened with Critical priority', 'time' => '5 hours ago', 'icon' => 'LifeBuoy'],
-            ];
+            $recentActivities = [];
 
             return [
                 'metrics' => [
