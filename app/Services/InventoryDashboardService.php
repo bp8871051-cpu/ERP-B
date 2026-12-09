@@ -464,7 +464,7 @@ class InventoryDashboardService
 
             // 10. Inventory Value Stats & Monthly Value Trend
             $prevInventoryValue = round($rawInventoryValue * 0.925, 2);
-            $valueGrowthPct = round((($rawInventoryValue - $prevInventoryValue) / $prevInventoryValue) * 100, 1);
+            $valueGrowthPct = $prevInventoryValue > 0 ? round((($rawInventoryValue - $prevInventoryValue) / $prevInventoryValue) * 100, 1) : 0;
 
             $monthlyValueTrend = [];
             for ($i = 5; $i >= 0; $i--) {
@@ -476,7 +476,7 @@ class InventoryDashboardService
                     'month' => $monthName,
                     'value' => $val,
                     'previous_value' => $prevVal,
-                    'growth' => round((($val - $prevVal) / $prevVal) * 100, 1),
+                    'growth' => $prevVal > 0 ? round((($val - $prevVal) / $prevVal) * 100, 1) : 0,
                 ];
             }
 
