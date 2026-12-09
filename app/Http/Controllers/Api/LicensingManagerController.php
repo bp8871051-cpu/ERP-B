@@ -23,11 +23,6 @@ class LicensingManagerController extends Controller
         $today = Carbon::today();
         $thirtyDaysFromNow = Carbon::today()->addDays(30);
 
-        // Seed some demo records if table is completely empty
-        if (SoftwareLicense::where('company_id', $companyId)->count() === 0) {
-            $this->seedInitialData($companyId);
-        }
-
         $allLicenses = SoftwareLicense::where('company_id', $companyId)->get();
 
         $totalLicenses = $allLicenses->count();
