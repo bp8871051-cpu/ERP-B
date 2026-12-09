@@ -68,17 +68,36 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        User::firstOrCreate(
-            ['email' => 'admin@gcpserp.com'],
-            [
-                'company_id' => $company->id,
-                'name' => 'Super Admin',
-                'password' => Hash::make('password'),
-                'role' => 'Super Admin',
-                'phone' => '+91 98250 00001',
-                'is_active' => true,
-            ]
-        );
+        $roleUsers = [
+            ['role' => 'Super Admin', 'name' => 'Super Admin', 'email' => 'admin@gcpserp.com'],
+            ['role' => 'Field Sales', 'name' => 'Field Sales', 'email' => 'fieldsales@gcpserp.com'],
+            ['role' => 'HR Manager', 'name' => 'HR Manager', 'email' => 'hr@gcpserp.com'],
+            ['role' => 'Purchase Manager', 'name' => 'Purchase Manager', 'email' => 'purchase@gcpserp.com'],
+            ['role' => 'Service Engineer', 'name' => 'Service Engineer', 'email' => 'service@gcpserp.com'],
+            ['role' => 'Store Executive', 'name' => 'Store Executive', 'email' => 'store@gcpserp.com'],
+            ['role' => 'Licensing Manager', 'name' => 'Licensing Manager', 'email' => 'licensing@gcpserp.com'],
+            ['role' => 'Tally Sales', 'name' => 'Tally Sales', 'email' => 'tallysales@gcpserp.com'],
+            ['role' => 'Sales Manager', 'name' => 'Sales Manager', 'email' => 'sales@gcpserp.com'],
+            ['role' => 'Quantity Surveyor', 'name' => 'Quantity Surveyor', 'email' => 'qs@gcpserp.com'],
+            ['role' => 'Counter Engineer', 'name' => 'Counter Engineer', 'email' => 'counter@gcpserp.com'],
+            ['role' => 'Project Engineer', 'name' => 'Project Engineer', 'email' => 'projecteng@gcpserp.com'],
+            ['role' => 'Project Manager', 'name' => 'Project Manager', 'email' => 'projectmgr@gcpserp.com'],
+        ];
+
+        $defaultPassword = Hash::make('password');
+        foreach ($roleUsers as $idx => $u) {
+            User::firstOrCreate(
+                ['email' => $u['email']],
+                [
+                    'company_id' => $company->id,
+                    'name' => $u['name'],
+                    'password' => $defaultPassword,
+                    'role' => $u['role'],
+                    'phone' => '+91 98250 ' . str_pad((string) ($idx + 1), 5, '0', STR_PAD_LEFT),
+                    'is_active' => true,
+                ]
+            );
+        }
 
         $this->call(CanonicalRolesSeeder::class);
     }
