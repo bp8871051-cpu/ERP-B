@@ -122,14 +122,14 @@ class DashboardService
 
             return [
                 'metrics' => [
-                    'totalEmployees' => $totalEmployees > 0 ? $totalEmployees : 18,
-                    'totalCustomers' => $totalCustomers > 0 ? $totalCustomers : 42,
-                    'totalProducts' => $totalProducts > 0 ? $totalProducts : 10,
-                    'totalSalesCount' => $totalSalesCount > 0 ? $totalSalesCount : 86,
-                    'totalRevenue' => $totalRevenue > 0 ? $totalRevenue : 384500.00,
-                    'pendingPayments' => $pendingPayments > 0 ? $pendingPayments : 63640.00,
-                    'lowStockItems' => $lowStockCount > 0 ? $lowStockCount : 3,
-                    'openTickets' => $openTickets > 0 ? $openTickets : 5,
+                    'totalEmployees' => $totalEmployees,
+                    'totalCustomers' => $totalCustomers,
+                    'totalProducts' => $totalProducts,
+                    'totalSalesCount' => $totalSalesCount,
+                    'totalRevenue' => $totalRevenue,
+                    'pendingPayments' => $pendingPayments,
+                    'lowStockItems' => $lowStockCount,
+                    'openTickets' => $openTickets,
                 ],
                 'revenueTrend' => $revenueTrend,
                 'departmentDistribution' => $deptDistribution,
