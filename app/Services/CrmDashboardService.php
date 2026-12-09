@@ -231,8 +231,8 @@ class CrmDashboardService
                     'recent_deals' => $recentDeals,
                     'recent_leads' => $recentLeads,
                 ];
-            } catch (\Exception $e) {
-            } catch (\Exception $e) {
+            } catch (\Throwable $e) {
+            } catch (\Throwable $e) {
                 return [
                     'cards' => [
                         'total_contacts' => 0,
