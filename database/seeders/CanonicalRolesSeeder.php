@@ -174,26 +174,6 @@ class CanonicalRolesSeeder extends Seeder
             }
 
             $roleModels[$rName] = $role;
-
-            // Ensure a demo user exists for this role for smooth testing and preview
-            $user = User::where('email', $cfg['demo_email'])->first();
-            if (!$user) {
-                User::create([
-                    'company_id' => 1,
-                    'name' => $cfg['demo_name'],
-                    'email' => $cfg['demo_email'],
-                    'password' => Hash::make('password'),
-                    'role' => $rName,
-                    'phone' => '+91 98250 ' . rand(10000, 99999),
-                    'is_active' => true,
-                ]);
-            } else {
-                $user->update([
-                    'role' => $rName,
-                    'name' => $cfg['demo_name'],
-                    'is_active' => true,
-                ]);
-            }
         }
 
         // 2. Re-map any users currently assigned to obsolete roles to the closest canonical role
