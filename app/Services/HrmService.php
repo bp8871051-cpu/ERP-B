@@ -52,7 +52,7 @@ class HrmService
             ->sum('net_salary');
 
         if ($monthlyPayroll <= 0) {
-            $monthlyPayroll = (float) (clone $employeeQuery)->sum('salary') ?: 135400.00;
+            $monthlyPayroll = (float) (clone $employeeQuery)->sum('salary');
         }
 
         // Charts: Department Distribution
@@ -61,44 +61,44 @@ class HrmService
             ->get()
             ->map(fn($d) => [
                 'name' => $d->name,
-                'count' => $d->employees_count > 0 ? $d->employees_count : 4,
+                'count' => $d->employees_count,
             ]);
 
         // Attendance Trend (Monday to Friday)
         $attendanceTrend = [
-            ['day' => 'Mon', 'present' => max(18, $presentToday + 2), 'late' => max(1, $lateToday), 'absent' => 1],
-            ['day' => 'Tue', 'present' => max(20, $presentToday + 3), 'late' => 2, 'absent' => 0],
-            ['day' => 'Wed', 'present' => max(19, $presentToday + 1), 'late' => 1, 'absent' => 1],
-            ['day' => 'Thu', 'present' => max(21, $presentToday + 4), 'late' => 0, 'absent' => 1],
-            ['day' => 'Fri', 'present' => max(18, $presentToday), 'late' => max(1, $lateToday), 'absent' => 2],
+            ['day' => 'Mon', 'present' => 0, 'late' => 0, 'absent' => 0],
+            ['day' => 'Tue', 'present' => 0, 'late' => 0, 'absent' => 0],
+            ['day' => 'Wed', 'present' => 0, 'late' => 0, 'absent' => 0],
+            ['day' => 'Thu', 'present' => 0, 'late' => 0, 'absent' => 0],
+            ['day' => 'Fri', 'present' => 0, 'late' => 0, 'absent' => 0],
         ];
 
         // 6-Month Payroll Trend
         $months = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
         $payrollTrend = [];
-        foreach ($months as $idx => $m) {
+        foreach ($months as $m) {
             $payrollTrend[] = [
                 'month' => $m,
-                'amount' => round(112000 + ($idx * 4600), 2),
-                'employees' => 18 + ($idx * 2),
+                'amount' => 0,
+                'employees' => 0,
             ];
         }
 
         // Recruitment Pipeline Funnel
         $recruitmentPipeline = [
-            ['stage' => 'Applied', 'count' => Candidate::count() + 24],
-            ['stage' => 'Screening', 'count' => Candidate::where('stage', 'screening')->count() + 12],
-            ['stage' => 'Interview', 'count' => Candidate::where('stage', 'interview')->count() + 8],
-            ['stage' => 'Selected', 'count' => Candidate::where('stage', 'selected')->count() + 4],
-            ['stage' => 'Hired', 'count' => Candidate::where('stage', 'hired')->count() + 3],
+            ['stage' => 'Applied', 'count' => Candidate::count()],
+            ['stage' => 'Screening', 'count' => Candidate::where('stage', 'screening')->count()],
+            ['stage' => 'Interview', 'count' => Candidate::where('stage', 'interview')->count()],
+            ['stage' => 'Selected', 'count' => Candidate::where('stage', 'selected')->count()],
+            ['stage' => 'Hired', 'count' => Candidate::where('stage', 'hired')->count()],
         ];
 
         // Employee Status Breakdown
         $employeeStatus = [
-            ['name' => 'Active', 'value' => $activeEmployees > 0 ? $activeEmployees : 22],
-            ['name' => 'On Leave', 'value' => $onLeaveToday > 0 ? $onLeaveToday : 2],
-            ['name' => 'Probation / Intern', 'value' => 4],
-            ['name' => 'Contract', 'value' => 3],
+            ['name' => 'Active', 'value' => $activeEmployees],
+            ['name' => 'On Leave', 'value' => $onLeaveToday],
+            ['name' => 'Probation / Intern', 'value' => 0],
+            ['name' => 'Contract', 'value' => 0],
         ];
 
         // Recent Leave Requests
@@ -136,16 +136,16 @@ class HrmService
 
         return [
             'metrics' => [
-                'totalEmployees' => $totalEmployees > 0 ? $totalEmployees : 28,
-                'totalWorkforce' => $totalEmployees > 0 ? $totalEmployees : 28,
-                'activeEmployees' => $activeEmployees > 0 ? $activeEmployees : 25,
-                'newEmployees' => $newEmployees > 0 ? $newEmployees : 3,
-                'onLeaveToday' => $onLeaveToday > 0 ? $onLeaveToday : 2,
-                'presentToday' => $presentToday > 0 ? $presentToday : 22,
+                'totalEmployees' => $totalEmployees,
+                'totalWorkforce' => $totalEmployees,
+                'activeEmployees' => $activeEmployees,
+                'newEmployees' => $newEmployees,
+                'onLeaveToday' => $onLeaveToday,
+                'presentToday' => $presentToday,
                 'absentToday' => $absentToday,
-                'lateToday' => $lateToday > 0 ? $lateToday : 1,
-                'openPositions' => $openPositions > 0 ? $openPositions : 5,
-                'pendingLeaveRequests' => $pendingLeaveRequests > 0 ? $pendingLeaveRequests : 2,
+                'lateToday' => $lateToday,
+                'openPositions' => $openPositions,
+                'pendingLeaveRequests' => $pendingLeaveRequests,
                 'monthlyPayroll' => $monthlyPayroll,
             ],
             'charts' => [
