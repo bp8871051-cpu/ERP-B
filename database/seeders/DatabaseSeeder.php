@@ -2,9 +2,12 @@
 
 namespace Database\Seeders;
 
+use App\Models\Company;
 use App\Models\Permission;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -50,6 +53,32 @@ class DatabaseSeeder extends Seeder
         }
         $createdRoles['Super Admin']->permissions()->sync($allPermIds);
         $createdRoles['Admin']->permissions()->sync($allPermIds);
+
+        // Default Company & Super Admin Login
+        $company = Company::firstOrCreate(
+            ['code' => 'GCPS-01'],
+            [
+                'name' => 'GCPS',
+                'email' => 'contact@gcps.com',
+                'phone' => '+91 98250 00001',
+                'address' => 'India',
+                'currency' => 'INR',
+                'currency_symbol' => '₹',
+                'status' => 'active',
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'admin@gcps.com'],
+            [
+                'company_id' => $company->id,
+                'name' => 'Super Admin',
+                'password' => Hash::make('password'),
+                'role' => 'Super Admin',
+                'phone' => '+91 98250 00001',
+                'is_active' => true,
+            ]
+        );
 
         $this->call(CanonicalRolesSeeder::class);
     }
