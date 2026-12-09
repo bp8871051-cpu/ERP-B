@@ -232,7 +232,6 @@ class CrmDashboardService
                     'recent_leads' => $recentLeads,
                 ];
             } catch (\Throwable $e) {
-            } catch (\Throwable $e) {
                 return [
                     'cards' => [
                         'total_contacts' => 0,
