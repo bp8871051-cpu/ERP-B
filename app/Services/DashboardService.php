@@ -66,16 +66,6 @@ class DashboardService
                 $rev = (float) ($salesByMonth[$ym] ?? 0);
                 $exp = (float) ($expensesByMonth[$ym] ?? 0);
 
-                if ($rev == 0) {
-                    $base = 45000 + (5 - $i) * 8500;
-                    $rev = $base;
-                    $exp = $base * 0.62;
-                } else {
-                    if ($exp > $rev) {
-                        $exp = round($rev * 0.68, 2);
-                    }
-                }
-
                 $revenueTrend[] = [
                     'month' => $monthName,
                     'revenue' => round($rev, 2),
