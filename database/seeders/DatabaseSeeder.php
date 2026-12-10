@@ -64,6 +64,15 @@ class DatabaseSeeder extends Seeder
         }
         $createdRoles['Super Admin']->permissions()->sync($allPermIds);
 
+        $telecallerPermIds = Permission::whereIn('name', [
+            'dashboard.view',
+            'crm.view', 'crm.create', 'crm.edit',
+            'finance.view', 'finance.create',
+            'hrm.view', 'hrm.create',
+            'settings.view',
+        ])->pluck('id')->toArray();
+        $createdRoles['Telecaller']->permissions()->sync($telecallerPermIds);
+
         // 3. Default Company & 14 Role Login Accounts
         $company = Company::firstOrCreate(
             ['code' => 'GCPS-01'],
