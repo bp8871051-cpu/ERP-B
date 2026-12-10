@@ -24,8 +24,8 @@ class CheckPermission
             ], 401);
         }
 
-        // Super Admin and Admin bypass all checks
-        if ($user->role === 'Super Admin' || $user->role === 'Admin') {
+        // Super Admin retains full administrative access
+        if ($user->role === 'Super Admin') {
             return $next($request);
         }
 

@@ -121,6 +121,14 @@ class AdvancePaymentController extends Controller
             ->with(['project', 'employee', 'vendor', 'creator', 'approver'])
             ->findOrFail($id);
 
+        $user = $request->user();
+        if (!in_array($user->role, ['Super Admin', 'Account Executive'], true) && (int) $advance->created_by !== (int) $user->id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Access denied. You can only view your own advance requests.',
+            ], 403);
+        }
+
         return response()->json([
             'status' => 'success',
             'data' => $advance,
