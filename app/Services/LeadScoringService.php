@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\CrmLead;
 use App\Models\CrmLeadScore;
 use App\Models\CrmMeeting;
+use Illuminate\Support\Facades\Schema;
 
 class LeadScoringService
 {
@@ -85,9 +86,11 @@ class LeadScoringService
         }
 
         // 7. Meeting completed / scheduled (+20)
-        $hasMeeting = CrmMeeting::where('lead_id', $lead->id)
-            ->whereIn('status', ['completed', 'scheduled'])
-            ->exists();
+        $hasMeeting = Schema::hasTable('crm_meetings')
+            ? CrmMeeting::where('lead_id', $lead->id)
+                ->whereIn('status', ['completed', 'scheduled'])
+                ->exists()
+            : false;
 
         if ($hasMeeting) {
             $totalScore += 20;
