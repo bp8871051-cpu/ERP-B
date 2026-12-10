@@ -31,11 +31,15 @@ class LeadService
             $query->where('company_id', $companyId);
         }
 
-        // Restriction: Leads that are NOT assigned (assigned_to IS NULL) are ONLY visible to Sales, Field, and Tally Manager (or Admin)
+        // Restriction: Non-managers only see leads assigned to them or created (owned) by them
         if ($user && !$user->canViewUnassignedLeads()) {
-            $query->whereNotNull('assigned_to');
             if (!$user->isManager()) {
-                $query->where('assigned_to', $user->id);
+                $query->where(function ($q) use ($user) {
+                    $q->where('assigned_to', $user->id)
+                      ->orWhere('owner_id', $user->id);
+                });
+            } else {
+                $query->whereNotNull('assigned_to');
             }
         }
 
