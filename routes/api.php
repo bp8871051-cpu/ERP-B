@@ -45,7 +45,7 @@ use App\Http\Controllers\Api\LicensingManagerController;
 use Illuminate\Support\Facades\Route;
 
 // Public authentication and metadata routes
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 Route::get('/login', fn() => response()->json(['message' => 'Unauthenticated.'], 401))->name('login');
 Route::get('/companies', [AuthController::class, 'companies']);
 
