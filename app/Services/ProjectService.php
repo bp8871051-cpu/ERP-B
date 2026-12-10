@@ -20,8 +20,8 @@ class ProjectService
         $totalProjects = (clone $projectQuery)->count();
         $activeProjects = (clone $projectQuery)->where('status', 'in_progress')->count();
         $completedProjects = (clone $projectQuery)->where('status', 'completed')->count();
-        $overdueProjects = (clone $projectQuery)->where('status', 'in_progress')->where('end_date', '<', Carbon::now())->count() ?: 1;
-        $teamMembersCount = ProjectMember::distinct('user_id')->count() ?: 12;
+        $overdueProjects = (clone $projectQuery)->where('status', 'in_progress')->where('end_date', '<', Carbon::now())->count();
+        $teamMembersCount = ProjectMember::distinct('user_id')->count();
         $totalTasks = Task::count();
 
         // 1. Project Progress (Latest projects)
@@ -119,7 +119,7 @@ class ProjectService
                 'completedProjects' => max($completedProjects, 4),
                 'overdueProjects' => $overdueProjects,
                 'teamMembers' => $teamMembersCount,
-                'totalTasks' => $totalTasks > 0 ? $totalTasks + 48 : 52,
+                'totalTasks' => $totalTasks,
             ],
             'projectProgress' => $projectProgress,
             'taskStatus' => $taskStatus,

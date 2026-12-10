@@ -22,41 +22,41 @@ class FinanceService
         // 1. Account balances: Cash vs Bank
         $cashBalance = (float) Account::when($companyId, fn($q) => $q->where('company_id', $companyId))
             ->where(fn($q) => $q->where('type', 'cash')->orWhere('account_type', 'cash'))
-            ->sum('balance') ?: 245000.00;
+            ->sum('balance');
 
         $bankBalance = (float) Account::when($companyId, fn($q) => $q->where('company_id', $companyId))
             ->where(fn($q) => $q->where('type', '!=', 'cash')->where('account_type', '!=', 'cash'))
-            ->sum('balance') ?: 1825000.00;
+            ->sum('balance');
 
         $totalCashBank = $cashBalance + $bankBalance;
 
         // 2. Total Revenue & Expenses
-        $totalRevenue = (float) Invoice::when($companyId, fn($q) => $q->where('company_id', $companyId))->sum('grand_total') ?: 645200.00;
+        $totalRevenue = (float) Invoice::when($companyId, fn($q) => $q->where('company_id', $companyId))->sum('grand_total');
         $totalExpenses = (float) Expense::when($companyId, fn($q) => $q->where('company_id', $companyId))
             ->where('status', 'paid')
-            ->sum('total') ?: 248400.00;
+            ->sum('total');
 
         $netProfit = $totalRevenue - $totalExpenses;
 
         // 3. Accounts Receivable (Unpaid Invoices)
         $accountsReceivable = (float) Invoice::when($companyId, fn($q) => $q->where('company_id', $companyId))
             ->whereIn('payment_status', ['unpaid', 'partially_paid'])
-            ->sum('due_amount') ?: 142800.00;
+            ->sum('due_amount');
 
         // 4. Accounts Payable (Unpaid Purchases)
         $accountsPayable = (float) Purchase::when($companyId, fn($q) => $q->where('company_id', $companyId))
             ->whereIn('payment_status', ['unpaid', 'partially_paid'])
-            ->sum('due_amount') ?: 98400.00;
+            ->sum('due_amount');
 
         // 5. Pending and Overdue Payments
         $pendingPayments = Payment::when($companyId, fn($q) => $q->where('company_id', $companyId))
             ->where('status', 'pending')
-            ->sum('amount') ?: 34200.00;
+            ->sum('amount');
 
         $overduePayments = Invoice::when($companyId, fn($q) => $q->where('company_id', $companyId))
             ->where('due_date', '<', Carbon::today())
             ->whereIn('payment_status', ['unpaid', 'partially_paid'])
-            ->sum('due_amount') ?: 28500.00;
+            ->sum('due_amount');
 
         $taxPayable = round(max(0, $netProfit * 0.18), 2);
 
