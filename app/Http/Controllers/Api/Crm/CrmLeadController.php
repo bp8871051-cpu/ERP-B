@@ -100,13 +100,16 @@ class CrmLeadController extends Controller
         $validated['company_id'] = $companyId;
         $validated['status'] = $validated['status'] ?? 'new';
 
-        // Super Admin and Managers can assign leads to employees or leave unassigned
-        if ($user && ($user->isSuperAdmin() || $user->isManager())) {
-            $assignedId = $validated['assigned_to'] ?? $validated['owner_id'] ?? null;
+        // Telecaller self-assigns created leads; all other roles leave new leads unassigned (unless Super Admin/Manager explicitly assigns)
+        if ($user && $user->role === 'Telecaller') {
+            $validated['assigned_to'] = $user->id;
+            $validated['owner_id'] = $user->id;
+        } elseif ($user && ($user->isSuperAdmin() || $user->isManager())) {
+            $assignedId = !empty($validated['assigned_to']) ? $validated['assigned_to'] : null;
             $validated['assigned_to'] = $assignedId;
-            $validated['owner_id'] = $assignedId ?: $user->id;
+            $validated['owner_id'] = $user->id;
         } else {
-            $validated['assigned_to'] = $user?->id;
+            $validated['assigned_to'] = null;
             $validated['owner_id'] = $user?->id;
         }
 
