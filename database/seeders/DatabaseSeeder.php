@@ -69,7 +69,7 @@ class DatabaseSeeder extends Seeder
             'crm.view', 'crm.create', 'crm.edit',
             'finance.view', 'finance.create',
             'hrm.view', 'hrm.create',
-            'settings.view',
+            'settings.view', 'users.view',
         ])->pluck('id')->toArray();
         $createdRoles['Telecaller']->permissions()->sync($telecallerPermIds);
 
