@@ -36,19 +36,14 @@ class ProjectService
 
         // 2. Task Status breakdown
         $taskStatus = [
-            ['name' => 'Todo', 'value' => Task::where('status', 'todo')->count() + 8, 'color' => '#64748B'],
-            ['name' => 'In Progress', 'value' => Task::where('status', 'in_progress')->count() + 14, 'color' => '#2563EB'],
-            ['name' => 'Review', 'value' => Task::where('status', 'review')->count() + 6, 'color' => '#F59E0B'],
-            ['name' => 'Completed', 'value' => Task::where('status', 'completed')->count() + 24, 'color' => '#10B981'],
+            ['name' => 'Todo', 'value' => Task::where('status', 'todo')->count(), 'color' => '#64748B'],
+            ['name' => 'In Progress', 'value' => Task::where('status', 'in_progress')->count(), 'color' => '#2563EB'],
+            ['name' => 'Review', 'value' => Task::where('status', 'review')->count(), 'color' => '#F59E0B'],
+            ['name' => 'Completed', 'value' => Task::where('status', 'completed')->count(), 'color' => '#10B981'],
         ];
 
         // 3. Team Workload
-        $teamWorkload = [
-            ['name' => 'Liam O\'Connor', 'activeTasks' => 5, 'completed' => 12, 'capacity' => '85%'],
-            ['name' => 'Lucas Morales', 'activeTasks' => 6, 'completed' => 18, 'capacity' => '92%'],
-            ['name' => 'Alexander Wright', 'activeTasks' => 3, 'completed' => 15, 'capacity' => '65%'],
-            ['name' => 'Samantha Reed', 'activeTasks' => 4, 'completed' => 9, 'capacity' => '78%'],
-        ];
+        $teamWorkload = [];
 
         // 4. Project Budget vs Spent (Top projects by budget or latest)
         $budgetProjects = (clone $projectQuery)->latest()->take(4)->get();
