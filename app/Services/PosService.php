@@ -109,8 +109,8 @@ class PosService
 
                 $hourlySales[] = [
                     'hour' => sprintf('%02d:00', $h),
-                    'sales' => $salesInSlot > 0 ? round($salesInSlot, 2) : ($todayOrdersCount > 0 ? 0 : [120, 380, 890, 1450, 1120, 1680][$h % 6]),
-                    'orders' => $ordersInSlot > 0 ? $ordersInSlot : ($todayOrdersCount > 0 ? 0 : [2, 5, 9, 14, 11, 16][$h % 6]),
+                    'sales' => round($salesInSlot, 2),
+                    'orders' => $ordersInSlot,
                 ];
             }
 
@@ -127,7 +127,7 @@ class PosService
                 $dailySales[] = [
                     'day' => $dayName,
                     'date' => $date->format('Y-m-d'),
-                    'sales' => $salesOnDay > 0 ? round($salesOnDay, 2) : [3200, 4100, 3900, 4800, 6200, 7100, 5400][$d % 7],
+                    'sales' => round($salesOnDay, 2),
                 ];
             }
 
@@ -263,7 +263,7 @@ class PosService
                 $refundTrend[] = [
                     'day' => $refDate->format('D'),
                     'date' => $refDate->format('Y-m-d'),
-                    'amount' => $refSum > 0 ? round($refSum, 2) : [0, 50, 0, 120, 0, 80, 40][$r % 7],
+                    'amount' => round($refSum, 2),
                 ];
             }
 
@@ -281,14 +281,14 @@ class PosService
 
             return [
                 'metrics' => [
-                    'todaySales' => $todaySalesAmount > 0 ? $todaySalesAmount : 8920.00,
-                    'todayOrders' => $todayOrdersCount > 0 ? $todayOrdersCount : 38,
-                    'averageOrderValue' => $avgOrderValue > 0 ? $avgOrderValue : 234.70,
-                    'cashSales' => $cashSales > 0 ? $cashSales : 2650.00,
-                    'cardSales' => $cardSales > 0 ? $cardSales : 4320.00,
-                    'upiSales' => $upiSales > 0 ? $upiSales : 1950.00,
+                    'todaySales' => $todaySalesAmount,
+                    'todayOrders' => $todayOrdersCount,
+                    'averageOrderValue' => $avgOrderValue,
+                    'cashSales' => $cashSales,
+                    'cardSales' => $cardSales,
+                    'upiSales' => $upiSales,
                     'pendingOrders' => $pendingOrdersCount,
-                    'refunds' => $todayRefunds > 0 ? $todayRefunds : 140.00,
+                    'refunds' => $todayRefunds,
                 ],
                 'hourlySales' => $hourlySales,
                 'dailySales' => $dailySales,
