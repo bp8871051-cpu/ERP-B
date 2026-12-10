@@ -83,6 +83,16 @@ class DatabaseSeeder extends Seeder
         ])->pluck('id')->toArray();
         $createdRoles['Quality Engineer']->permissions()->sync($qualityPermIds);
 
+        $fieldSalesPermIds = Permission::whereIn('name', [
+            'dashboard.view',
+            'crm.view', 'crm.create', 'crm.edit',
+            'sales.view', 'sales.create',
+            'documents.view', 'documents.create',
+            'finance.view', 'finance.create',
+            'hrm.view', 'hrm.create',
+        ])->pluck('id')->toArray();
+        $createdRoles['Field Sales']->permissions()->sync($fieldSalesPermIds);
+
         // 3. Default Company & 14 Role Login Accounts
         $company = Company::firstOrCreate(
             ['code' => 'GCPS-01'],
