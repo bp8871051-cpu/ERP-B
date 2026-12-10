@@ -98,6 +98,13 @@ class FileController extends Controller
     public function download(int $id, Request $request)
     {
         $file = FileItem::findOrFail($id);
+        $user = $request->user();
+        if ($user->role !== 'Super Admin' && (int) ($file->user_id ?? 0) !== (int) $user->id) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Access denied. You are not authorized to download this file.',
+            ], 403);
+        }
         $file->increment('download_count');
 
         if (Storage::disk($file->disk)->exists($file->file_path)) {

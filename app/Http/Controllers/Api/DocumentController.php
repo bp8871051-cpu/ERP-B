@@ -106,10 +106,28 @@ class DocumentController extends Controller
     /**
      * Show Document Details
      */
+    protected function authorizeDocumentAccess(Request $request, Document $doc): ?JsonResponse
+    {
+        $user = $request->user();
+        if (in_array($user->role, ['Super Admin', 'Document Verifier', 'Documents Verify'], true)) {
+            return null;
+        }
+        if ((int) ($doc->created_by ?? 0) === (int) $user->id) {
+            return null;
+        }
+        return response()->json([
+            'status' => 'error',
+            'message' => 'Access denied. You are not authorized to access this document.',
+        ], 403);
+    }
+
     public function show(Request $request, int $id): JsonResponse
     {
         $companyId = $this->getCompanyId($request);
         $doc = $this->documentService->getDocumentDetails($id, $companyId);
+        if ($denied = $this->authorizeDocumentAccess($request, $doc)) {
+            return $denied;
+        }
         return response()->json([
             'status' => 'success',
             'data' => $doc,
@@ -207,6 +225,10 @@ class DocumentController extends Controller
     {
         $companyId = $this->getCompanyId($request);
         $doc = Document::where('company_id', $companyId)->findOrFail($id);
+
+        if ($denied = $this->authorizeDocumentAccess($request, $doc)) {
+            return $denied;
+        }
 
         if (!$doc->file_path || !Storage::disk('local')->exists($doc->file_path)) {
             // Return dummy stream or 404 message
