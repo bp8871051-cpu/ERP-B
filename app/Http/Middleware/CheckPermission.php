@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AuditLog;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,7 +19,16 @@ class CheckPermission
         $user = $request->user();
 
         if (!$user) {
-            return response()->json([
+            AuditLog::create([
+            'user_id' => $user->id,
+            'action' => 'UNAUTHORIZED_ACCESS',
+            'module' => 'Security',
+            'description' => "User {$user->name} ({$user->role}) denied '{$permission}' on {$request->method()} {$request->path()}",
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
+
+        return response()->json([
                 'status' => 'error',
                 'message' => 'Unauthenticated.'
             ], 401);
@@ -33,6 +43,15 @@ class CheckPermission
         if ($user->hasPermission($permission)) {
             return $next($request);
         }
+
+        AuditLog::create([
+            'user_id' => $user->id,
+            'action' => 'UNAUTHORIZED_ACCESS',
+            'module' => 'Security',
+            'description' => "User {$user->name} ({$user->role}) denied '{$permission}' on {$request->method()} {$request->path()}",
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+        ]);
 
         return response()->json([
             'status' => 'error',
