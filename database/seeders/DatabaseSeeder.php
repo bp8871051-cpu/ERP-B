@@ -6,6 +6,7 @@ use App\Models\Company;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Warehouse;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -113,6 +114,15 @@ class DatabaseSeeder extends Seeder
                 'address' => 'India',
                 'currency' => 'INR',
                 'currency_symbol' => '₹',
+                'status' => 'active',
+            ]
+        );
+
+        Warehouse::firstOrCreate(
+            ['code' => 'WH-001'],
+            [
+                'company_id' => $company->id,
+                'name' => 'Main Warehouse',
                 'status' => 'active',
             ]
         );
