@@ -491,6 +491,37 @@ class CrmLeadController extends Controller
         ]);
     }
 
+    public function claim(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $companyId = $request->header('X-Company-ID') ? (int) $request->header('X-Company-ID') : ($user?->company_id ?? 1);
+
+        $result = \Illuminate\Support\Facades\DB::transaction(function () use ($id, $companyId, $user) {
+            $lead = CrmLead::where('company_id', $companyId)->lockForUpdate()->findOrFail($id);
+
+            if ($lead->assigned_to !== null) {
+                return ['conflict' => true, 'lead' => $lead];
+            }
+
+            $lead->update(['assigned_to' => $user->id]);
+
+            return ['conflict' => false, 'lead' => $lead->fresh(['assignedUser', 'owner', 'leadSource', 'campaign'])];
+        });
+
+        if ($result['conflict']) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'This lead has already been claimed by another user.',
+            ], 409);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Lead claimed successfully.',
+            'data' => ContactPrivacyService::maskLead($result['lead'], $user),
+        ]);
+    }
+
     public function convert(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
