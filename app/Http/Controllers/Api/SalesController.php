@@ -314,6 +314,18 @@ class SalesController extends Controller
         return response()->json(['status' => 'success', 'data' => $quote]);
     }
 
+    public function destroyQuote(int $id): JsonResponse
+    {
+        $quote = \App\Models\SalesQuote::findOrFail($id);
+        $quote->items()->delete();
+        $quote->delete();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Quotation deleted successfully.',
+        ]);
+    }
+
     public function storeQuote(Request $request): JsonResponse
     {
         $request->validate([
