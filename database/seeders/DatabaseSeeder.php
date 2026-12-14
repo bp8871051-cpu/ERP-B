@@ -93,6 +93,14 @@ class DatabaseSeeder extends Seeder
         ])->pluck('id')->toArray();
         $createdRoles['Field Sales']->permissions()->sync($fieldSalesPermIds);
 
+        // Ensure every other role can at least view dashboard and view/create Leads
+        $baseLeadPerms = Permission::whereIn('name', ['dashboard.view', 'crm.view', 'crm.create'])->pluck('id')->toArray();
+        foreach ($createdRoles as $rName => $roleModel) {
+            if (!in_array($rName, ['Super Admin', 'Telecaller', 'Quality Engineer', 'Field Sales'], true)) {
+                $roleModel->permissions()->syncWithoutDetaching($baseLeadPerms);
+            }
+        }
+
         // 3. Default Company & 14 Role Login Accounts
         $company = Company::firstOrCreate(
             ['code' => 'GCPS-01'],
