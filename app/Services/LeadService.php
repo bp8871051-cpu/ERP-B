@@ -31,9 +31,18 @@ class LeadService
             $query->where('company_id', $companyId);
         }
 
-        // Restriction: Non-managers only see leads assigned to them or created (owned) by them
+        // Visibility rules:
+        // - Super Admin & Managers: see all leads
+        // - Telecaller: sees unassigned leads (New Leads pool) + own/assigned leads
+        // - All other roles: see only leads assigned to them or created (owned) by them
         if ($user && !$user->canViewUnassignedLeads()) {
-            if (!$user->isManager()) {
+            if ($user->role === 'Telecaller') {
+                $query->where(function ($q) use ($user) {
+                    $q->whereNull('assigned_to')
+                      ->orWhere('assigned_to', $user->id)
+                      ->orWhere('owner_id', $user->id);
+                });
+            } elseif (!$user->isManager()) {
                 $query->where(function ($q) use ($user) {
                     $q->where('assigned_to', $user->id)
                       ->orWhere('owner_id', $user->id);
