@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\AuditLog;
+use App\Models\ErpNotification;
+use App\Models\User;
 use App\Models\SalesOrder;
 use App\Models\SalesOrderItem;
 use App\Models\SalesQuote;
@@ -111,8 +113,32 @@ class SalesQuoteService
                 'new_values' => ['quote_number' => $quote->quote_number, 'amount' => $grandTotal],
             ]);
 
+            // Notify all Sales Managers
+            $salesManagers = User::where('role', 'Sales Manager')->where('is_active', true)->get();
+            foreach ($salesManagers as $sm) {
+                ErpNotification::create([
+                    'user_id' => $sm->id,
+                    'company_id' => $quote->company_id,
+                    'title' => 'New Quotation Created',
+                    'message' => "Quotation {$quote->quote_number} has been created.",
+                    'type' => 'quotation',
+                    'link' => "/app/sales/quotes/{$quote->id}",
+                    'is_read' => false,
+                ]);
+            }
+
             return $quote->load(['customer', 'items.product']);
         });
+    }
+
+    public function revise(int $id, array $data, array $items, ?int $userId = null): SalesQuote
+    {
+        $original = SalesQuote::findOrFail($id);
+        $baseNumber = preg_replace('/-R-\d+$/', '', $original->quote_number);
+        $revCount = SalesQuote::where('quote_number', 'like', "{$baseNumber}-R-%")->count() + 1;
+        $data['quote_number'] = $baseNumber . '-R-' . str_pad((string) $revCount, 2, '0', STR_PAD_LEFT);
+
+        return $this->create($data, $items, $userId);
     }
 
     public function accept(int $id, ?int $userId = null): SalesQuote
