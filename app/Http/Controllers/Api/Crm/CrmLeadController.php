@@ -757,6 +757,10 @@ class CrmLeadController extends Controller
             ->with(['requester', 'reviewer', 'existingLead.assignedUser', 'createdLead'])
             ->orderBy('created_at', 'desc');
 
+        if ($user && !in_array($user->role, ['Super Admin', 'Sales Manager'], true)) {
+            $query->where('requested_by', $user->id);
+        }
+
         if ($request->has('status') && $request->input('status') !== 'all') {
             $query->where('status', $request->input('status'));
         }
