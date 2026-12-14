@@ -14,6 +14,8 @@ class SalesQuoteItem extends Model
         'product_id',
         'unit_id',
         'description',
+        'hsn_code',
+        'unit',
         'quantity',
         'unit_price',
         'discount',
