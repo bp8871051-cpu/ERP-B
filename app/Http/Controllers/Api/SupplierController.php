@@ -71,6 +71,8 @@ class SupplierController extends Controller
             $validated['supplier_code'] = 'SUP-' . strtoupper(Str::random(6));
         }
 
+        $validated['company_id'] = $request->header('X-Company-ID') ? (int) $request->header('X-Company-ID') : ($request->user()?->company_id ?? 1);
+
         $supplier = Supplier::create($validated);
 
         AuditLog::create([
