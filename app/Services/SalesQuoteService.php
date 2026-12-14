@@ -61,14 +61,17 @@ class SalesQuoteService
             $totalDiscount = 0;
 
             foreach ($items as $item) {
-                $qty = (int) ($item['quantity'] ?? 1);
-                $price = (float) ($item['unit_price'] ?? 0);
+                $qty = (float) ($item['quantity'] ?? 1);
+                $price = (float) ($item['unit_price'] ?? $item['price'] ?? 0);
                 $disc = (float) ($item['discount'] ?? 0);
-                $tax = (float) ($item['tax'] ?? 0);
+                $taxRate = (float) ($item['tax'] ?? 0);
 
-                $subtotal += ($qty * $price);
+                $lineBase = $qty * $price;
+                $lineTax = round(max(0, $lineBase - $disc) * ($taxRate / 100), 2);
+
+                $subtotal += $lineBase;
                 $totalDiscount += $disc;
-                $totalTax += $tax;
+                $totalTax += $lineTax;
             }
 
             $shipping = (float) ($data['shipping'] ?? 0);
