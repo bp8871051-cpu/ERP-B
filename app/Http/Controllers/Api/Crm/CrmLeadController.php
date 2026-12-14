@@ -784,6 +784,9 @@ class CrmLeadController extends Controller
     public function approveDuplicate(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
+        if (!in_array($user?->role, ['Super Admin', 'Sales Manager'], true)) {
+            return response()->json(['status' => 'error', 'message' => 'Only Super Admin or Sales Manager can approve duplicate lead requests.'], 403);
+        }
         if (!$user || (!$user->isSuperAdmin() && !$user->isManager())) {
             return response()->json([
                 'status' => 'error',
@@ -847,6 +850,9 @@ class CrmLeadController extends Controller
     public function rejectDuplicate(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
+        if (!in_array($user?->role, ['Super Admin', 'Sales Manager'], true)) {
+            return response()->json(['status' => 'error', 'message' => 'Only Super Admin or Sales Manager can reject duplicate lead requests.'], 403);
+        }
         if (!$user || (!$user->isSuperAdmin() && !$user->isManager())) {
             return response()->json([
                 'status' => 'error',
