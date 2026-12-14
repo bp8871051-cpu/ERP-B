@@ -113,6 +113,23 @@ class CrmLeadController extends Controller
             $validated['owner_id'] = $user?->id;
         }
 
+        // Prevent duplicate lead creation on backend (even on rapid double-clicks)
+        $dupQuery = CrmLead::where('company_id', $companyId);
+        $dupQuery->where(function ($q) use ($validated) {
+            if (!empty($validated['email'])) {
+                $q->orWhere('email', $validated['email']);
+            }
+            if (!empty($validated['phone'])) {
+                $q->orWhere('phone', $validated['phone']);
+            }
+        });
+        if ((!empty($validated['email']) || !empty($validated['phone'])) && $dupQuery->exists()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'A lead with this email or phone already exists. Please submit a duplicate lead request.',
+            ], 422);
+        }
+
         $lead = CrmLead::create($validated);
 
         // Calculate initial lead score
