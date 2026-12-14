@@ -52,7 +52,7 @@ class SalesQuoteService
     {
         return DB::transaction(function () use ($data, $items, $userId) {
             if (empty($data['quote_number'])) {
-                $nextNum = (int) (SalesQuote::max('id') ?? 0) + 1;
+                $nextNum = (int) (DB::table('sales_quotes')->max('id') ?? 0) + 1;
                 $data['quote_number'] = 'QT-' . date('Y') . '-' . str_pad((string) $nextNum, 5, '0', STR_PAD_LEFT);
             }
 
