@@ -317,18 +317,39 @@ class SalesController extends Controller
     public function storeQuote(Request $request): JsonResponse
     {
         $request->validate([
-            'customer_id' => 'required|exists:customers,id',
+            'customer_id' => 'required|integer',
             'valid_until' => 'required|date',
             'items' => 'required|array|min:1',
             'items.*.product_id' => 'required|exists:products,id',
-            'items.*.quantity' => 'required|numeric|min:1',
-            'items.*.unit_price' => 'required|numeric|min:0',
+            'items.*.quantity' => 'required|numeric|min:0.01',
+            'items.*.unit_price' => 'nullable|numeric|min:0',
+            'items.*.price' => 'nullable|numeric|min:0',
         ]);
 
-        $companyId = $request->header('X-Company-ID') ? (int) $request->header('X-Company-ID') : 1;
+        $companyId = $request->header('X-Company-ID') ? (int) $request->header('X-Company-ID') : ($request->user()?->company_id ?? 1);
         $data = $request->except('items');
         $data['company_id'] = $companyId;
         $data['quote_date'] = $data['quote_date'] ?? date('Y-m-d');
+
+        // If customer_id refers to a CRM Lead, resolve/create a Customer record
+        $customerId = (int) $data['customer_id'];
+        if (!\App\Models\Customer::where('id', $customerId)->exists()) {
+            $lead = \App\Models\CrmLead::findOrFail($customerId);
+            $customer = \App\Models\Customer::firstOrCreate(
+                ['company_id' => $companyId, 'email' => $lead->email ?: ('lead_' . $lead->id . '@gcps.local')],
+                [
+                    'name' => $lead->name,
+                    'phone' => $lead->phone,
+                    'company_name' => $lead->company_name,
+                    'address' => $lead->address,
+                    'city' => $lead->city,
+                    'state' => $lead->state,
+                    'country' => $lead->country ?? 'India',
+                    'status' => 'active',
+                ]
+            );
+            $data['customer_id'] = $customer->id;
+        }
 
         $quote = $this->salesQuoteService->create($data, $request->items, $request->user()?->id);
         return response()->json(['status' => 'success', 'message' => 'Sales Quote created successfully', 'data' => $quote], 201);
