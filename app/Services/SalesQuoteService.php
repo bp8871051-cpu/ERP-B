@@ -52,8 +52,8 @@ class SalesQuoteService
     {
         return DB::transaction(function () use ($data, $items, $userId) {
             if (empty($data['quote_number'])) {
-                $count = SalesQuote::where('company_id', $data['company_id'] ?? 1)->count() + 1;
-                $data['quote_number'] = 'QT-' . date('Y') . '-' . str_pad((string) $count, 5, '0', STR_PAD_LEFT);
+                $nextNum = (int) (SalesQuote::max('id') ?? 0) + 1;
+                $data['quote_number'] = 'QT-' . date('Y') . '-' . str_pad((string) $nextNum, 5, '0', STR_PAD_LEFT);
             }
 
             $subtotal = 0;
