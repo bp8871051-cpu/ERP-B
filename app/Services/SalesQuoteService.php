@@ -88,11 +88,13 @@ class SalesQuoteService
             $quote = SalesQuote::create($data);
 
             foreach ($items as $item) {
-                $qty = (int) ($item['quantity'] ?? 1);
-                $price = (float) ($item['unit_price'] ?? 0);
+                $qty = (float) ($item['quantity'] ?? 1);
+                $price = (float) ($item['unit_price'] ?? $item['price'] ?? 0);
                 $disc = (float) ($item['discount'] ?? 0);
-                $tax = (float) ($item['tax'] ?? 0);
-                $lineSubtotal = ($qty * $price) - $disc + $tax;
+                $taxRate = (float) ($item['tax'] ?? 0);
+                $lineBase = $qty * $price;
+                $tax = round(max(0, $lineBase - $disc) * ($taxRate / 100), 2);
+                $lineSubtotal = $lineBase - $disc + $tax;
 
                 SalesQuoteItem::create([
                     'sales_quote_id' => $quote->id,
