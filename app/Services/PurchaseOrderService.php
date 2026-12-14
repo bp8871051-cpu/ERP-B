@@ -78,14 +78,17 @@ class PurchaseOrderService
             $discount = 0;
 
             foreach ($itemsData as $item) {
-                $qty = (int) ($item['quantity'] ?? 1);
+                $qty = (float) ($item['quantity'] ?? 1);
                 $cost = (float) ($item['unit_cost'] ?? $item['unit_price'] ?? 0);
                 $disc = (float) ($item['discount'] ?? 0);
-                $tx = (float) ($item['tax'] ?? 0);
+                $taxRate = (float) ($item['tax'] ?? 0);
 
-                $subtotal += ($qty * $cost);
+                $lineBase = $qty * $cost;
+                $lineTax = round(max(0, $lineBase - $disc) * ($taxRate / 100), 2);
+
+                $subtotal += $lineBase;
                 $discount += $disc;
-                $tax += $tx;
+                $tax += $lineTax;
             }
 
             $shipping = (float) ($orderData['shipping'] ?? 0);
