@@ -10,31 +10,31 @@ return new class extends Migration
     {
         Schema::table('sales_quotes', function (Blueprint $table) {
             if (!Schema::hasColumn('sales_quotes', 'subject')) {
-                $table->string('subject')->nullable()->after('quote_number');
+                $table->string('subject')->nullable();
             }
             if (!Schema::hasColumn('sales_quotes', 'round_off')) {
-                $table->decimal('round_off', 15, 2)->default(0)->after('discount_total');
+                $table->decimal('round_off', 15, 2)->default(0);
             }
             if (!Schema::hasColumn('sales_quotes', 'terms_and_conditions')) {
-                $table->text('terms_and_conditions')->nullable()->after('notes');
+                $table->text('terms_and_conditions')->nullable();
             }
             if (!Schema::hasColumn('sales_quotes', 'benefits')) {
-                $table->text('benefits')->nullable()->after('terms_and_conditions');
+                $table->text('benefits')->nullable();
             }
             if (!Schema::hasColumn('sales_quotes', 'payment_terms')) {
-                $table->text('payment_terms')->nullable()->after('benefits');
+                $table->text('payment_terms')->nullable();
             }
             if (!Schema::hasColumn('sales_quotes', 'bos_items')) {
-                $table->json('bos_items')->nullable()->after('payment_terms');
+                $table->json('bos_items')->nullable();
             }
         });
 
         Schema::table('sales_quote_items', function (Blueprint $table) {
             if (!Schema::hasColumn('sales_quote_items', 'hsn_code')) {
-                $table->string('hsn_code', 50)->nullable()->after('description');
+                $table->string('hsn_code', 50)->nullable();
             }
             if (!Schema::hasColumn('sales_quote_items', 'unit')) {
-                $table->string('unit', 30)->nullable()->after('hsn_code');
+                $table->string('unit', 30)->nullable();
             }
         });
     }
