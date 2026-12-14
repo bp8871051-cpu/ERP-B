@@ -67,6 +67,7 @@ class DatabaseSeeder extends Seeder
         $telecallerPermIds = Permission::whereIn('name', [
             'dashboard.view',
             'crm.view', 'crm.create', 'crm.edit',
+            'sales.view', 'sales.create',
             'finance.view', 'finance.create',
             'hrm.view', 'hrm.create',
             'settings.view', 'users.view',
@@ -86,6 +87,7 @@ class DatabaseSeeder extends Seeder
         $fieldSalesPermIds = Permission::whereIn('name', [
             'dashboard.view',
             'crm.view', 'crm.create', 'crm.edit',
+            'sales.view', 'sales.create',
             'sales.view', 'sales.create',
             'documents.view', 'documents.create',
             'finance.view', 'finance.create',
