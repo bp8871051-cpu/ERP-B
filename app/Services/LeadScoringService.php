@@ -123,15 +123,17 @@ class LeadScoringService
         };
 
         // Persist lead score breakdown in database
-        CrmLeadScore::where('lead_id', $lead->id)->delete();
-        foreach ($breakdown as $item) {
-            CrmLeadScore::create([
-                'lead_id' => $lead->id,
-                'rule_name' => $item['rule'],
-                'points' => $item['points'],
-                'description' => $item['description'],
-                'evaluated_at' => now(),
-            ]);
+        if (Schema::hasTable('crm_lead_scores')) {
+            CrmLeadScore::where('lead_id', $lead->id)->delete();
+            foreach ($breakdown as $item) {
+                CrmLeadScore::create([
+                    'lead_id' => $lead->id,
+                    'rule_name' => $item['rule'],
+                    'points' => $item['points'],
+                    'description' => $item['description'],
+                    'evaluated_at' => now(),
+                ]);
+            }
         }
 
         $lead->update([
