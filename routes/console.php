@@ -12,3 +12,4 @@ Artisan::command('inspire', function () {
 Schedule::command('erp:purge-soft-deleted --days=30')->daily();
 
 \Illuminate\Support\Facades\Schedule::command('erp:purge-recycle-bin')->daily();
+\Illuminate\Support\Facades\Schedule::command('erp:check-project-sla')->daily();

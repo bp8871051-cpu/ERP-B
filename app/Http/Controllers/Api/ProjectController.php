@@ -217,4 +217,63 @@ class ProjectController extends Controller
             ],
         ]);
     }
+
+    /**
+     * Phase 4: Update project milestones (auto-calculates %), work notes, and 15-day delay reason.
+     */
+    public function updateProgress(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'milestones' => 'nullable|array',
+            'progress_percentage' => 'nullable|integer|min:0|max:100',
+            'work_notes' => 'nullable|string',
+            'delay_reason' => 'nullable|string',
+        ]);
+
+        $project = Project::findOrFail($id);
+
+        $weights = [
+            'material_dispatched' => 20,
+            'structure_done' => 20,
+            'panel_inverter' => 30,
+            'wiring_testing' => 20,
+            'net_metering_handover' => 10,
+        ];
+
+        $progress = $project->progress_percentage ?? 0;
+        if (array_key_exists('milestones', $validated) && is_array($validated['milestones'])) {
+            $progress = 0;
+            foreach ($weights as $key => $weight) {
+                if (!empty($validated['milestones'][$key])) {
+                    $progress += $weight;
+                }
+            }
+            $project->milestones = $validated['milestones'];
+        } elseif (array_key_exists('progress_percentage', $validated) && $validated['progress_percentage'] !== null) {
+            $progress = $validated['progress_percentage'];
+        }
+
+        $project->progress_percentage = min(100, max(0, (int) $progress));
+        if (array_key_exists('work_notes', $validated)) {
+            $project->work_notes = $validated['work_notes'];
+        }
+        if (array_key_exists('delay_reason', $validated)) {
+            $project->delay_reason = $validated['delay_reason'];
+        }
+
+        if ($project->progress_percentage >= 100) {
+            $project->status = 'completed';
+            $project->completed_at = $project->completed_at ?? now();
+        } elseif ($project->progress_percentage > 0 && $project->status === 'planning') {
+            $project->status = 'in_progress';
+        }
+
+        $project->save();
+
+        return response()->json([
+            'status' => 'success',
+            'message' => "Project progress updated to {$project->progress_percentage}%.",
+            'data' => $project->fresh(),
+        ]);
+    }
 }
