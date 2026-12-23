@@ -1010,4 +1010,52 @@ class CrmLeadController extends Controller
             'message' => 'Reassignment request sent to Admin.',
         ]);
     }
+
+    /**
+     * Phase 3: Project Coordinator verifies lead documents, enters Application Number,
+     * and opens the Project for Project Manager & Account Executive.
+     */
+    public function verifyAndOpenProject(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'application_number' => 'required|string|max:100',
+        ]);
+
+        $user = $request->user();
+        $lead = CrmLead::findOrFail($id);
+
+        $lead->update([
+            'application_number' => $validated['application_number'],
+            'documents_verified_at' => now(),
+            'documents_verified_by' => $user?->id,
+        ]);
+
+        $finalQuote = \App\Models\SalesQuote::where('company_id', $lead->company_id)
+            ->where('is_final', true)
+            ->latest('id')
+            ->first();
+
+        $project = \App\Models\Project::create([
+            'company_id' => $lead->company_id,
+            'lead_id' => $lead->id,
+            'final_quote_id' => $finalQuote?->id,
+            'application_number' => $validated['application_number'],
+            'documents_verified_at' => now(),
+            'documents_verified_by' => $user?->id,
+            'project_opened_at' => now(),
+            'name' => ($lead->company_name ?: $lead->name) . ' (' . $validated['application_number'] . ')',
+            'status' => 'in_progress',
+            'start_date' => now()->toDateString(),
+            'created_by' => $user?->id,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Documents verified & Project opened with Application No: ' . $validated['application_number'],
+            'data' => [
+                'lead' => $lead->fresh(),
+                'project' => $project,
+            ],
+        ], 201);
+    }
 }

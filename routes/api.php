@@ -523,6 +523,7 @@ $registerAppRoutes = function () {
         Route::delete('/leads/{id}', [CrmLeadController::class, 'destroy']);
         Route::post('/leads/{id}/claim', [CrmLeadController::class, 'claim']);
         Route::post('/leads/{id}/convert', [CrmLeadController::class, 'convert']);
+        Route::post('/leads/{id}/verify-and-open-project', [CrmLeadController::class, 'verifyAndOpenProject']);
         Route::post('/leads/{id}/score', [CrmLeadController::class, 'score']);
         Route::post('/leads/{id}/assign', [CrmLeadController::class, 'assign']);
         Route::post('/leads/{id}/request-reassign', [CrmLeadController::class, 'requestReassign']);

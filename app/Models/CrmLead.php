@@ -51,6 +51,9 @@ class CrmLead extends Model
         'payment_mode',
         'site_survey_notes',
         'site_survey_at',
+        'application_number',
+        'documents_verified_at',
+        'documents_verified_by',
         'converted_at',
         'converted_by',
     ];
