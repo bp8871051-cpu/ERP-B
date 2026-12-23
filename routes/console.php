@@ -10,3 +10,5 @@ Artisan::command('inspire', function () {
 
 // Schedule automatic permanent purge of soft-deleted records older than 30 days every day at midnight
 Schedule::command('erp:purge-soft-deleted --days=30')->daily();
+
+\Illuminate\Support\Facades\Schedule::command('erp:purge-recycle-bin')->daily();
