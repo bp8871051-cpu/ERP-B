@@ -48,6 +48,9 @@ class CrmLead extends Model
         'notes',
         'tags',
         'documents',
+        'payment_mode',
+        'site_survey_notes',
+        'site_survey_at',
         'converted_at',
         'converted_by',
     ];

@@ -280,6 +280,8 @@ $registerAppRoutes = function () {
         Route::post('/quotes', [SalesController::class, 'storeQuote']);
         Route::get('/quotes/{id}', [SalesController::class, 'showQuote']);
         Route::put('/quotes/{id}', [SalesController::class, 'updateQuote']);
+        Route::post('/quotes/{id}/revise', [SalesController::class, 'reviseQuote']);
+        Route::post('/quotes/{id}/mark-final', [SalesController::class, 'markFinalQuote']);
         Route::post('/quotes/{id}/accept', [SalesController::class, 'acceptQuote']);
         Route::delete('/quotes/{id}', [SalesController::class, 'destroyQuote']);
         Route::post('/quotes/{id}/convert', [SalesController::class, 'convertQuote']);

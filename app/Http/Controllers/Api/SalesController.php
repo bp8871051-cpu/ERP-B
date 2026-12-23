@@ -367,6 +367,62 @@ class SalesController extends Controller
         return response()->json(['status' => 'success', 'message' => 'Sales Quote created successfully', 'data' => $quote], 201);
     }
 
+    public function reviseQuote(Request $request, int $id): JsonResponse
+    {
+        $original = \App\Models\SalesQuote::with('items')->findOrFail($id);
+        $rootId = $original->parent_quote_id ?? $original->id;
+        $baseNumber = preg_replace('/-R\d+$/', '', $original->quote_number);
+        $maxRev = \App\Models\SalesQuote::where('id', $rootId)
+            ->orWhere('parent_quote_id', $rootId)
+            ->max('revision_number') ?? 0;
+        $nextRev = $maxRev + 1;
+
+        $revised = $original->replicate(['id', 'created_at', 'updated_at']);
+        $revised->parent_quote_id = $rootId;
+        $revised->revision_number = $nextRev;
+        $revised->quote_number = $baseNumber . '-R' . $nextRev;
+        $revised->is_final = false;
+        $revised->status = 'draft';
+        $revised->created_by = $request->user()?->id ?? $original->created_by;
+        $revised->save();
+
+        foreach ($original->items as $item) {
+            $newItem = $item->replicate(['id', 'sales_quote_id', 'created_at', 'updated_at']);
+            $newItem->sales_quote_id = $revised->id;
+            $newItem->save();
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Revised quotation created: ' . $revised->quote_number,
+            'data' => $revised->load('items'),
+        ], 201);
+    }
+
+    public function markFinalQuote(Request $request, int $id): JsonResponse
+    {
+        $user = $request->user();
+        $allowedRoles = ['Sales Manager', 'Field Sales', 'Super Admin', 'Admin'];
+        if (!$user || (!in_array($user->role, $allowedRoles, true) && !$user->isSuperAdmin())) {
+            return response()->json(['status' => 'error', 'message' => 'Only Sales Manager or Field Sales can mark a quotation as final.'], 403);
+        }
+
+        $quote = \App\Models\SalesQuote::findOrFail($id);
+        $rootId = $quote->parent_quote_id ?? $quote->id;
+
+        \App\Models\SalesQuote::where('id', $rootId)
+            ->orWhere('parent_quote_id', $rootId)
+            ->update(['is_final' => false]);
+
+        $quote->update(['is_final' => true]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Quotation marked as Final.',
+            'data' => $quote->fresh(),
+        ]);
+    }
+
     public function acceptQuote(Request $request, int $id): JsonResponse
     {
         $quote = $this->salesQuoteService->accept($id, $request->user()?->id);

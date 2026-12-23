@@ -92,6 +92,10 @@ class CrmLeadController extends Controller
             'expected_close_date' => 'nullable|date',
             'status' => 'nullable|string|in:new,contacted,qualified,unqualified,converted,lost',
             'notes' => 'nullable|string',
+            'payment_mode' => 'nullable|in:cash,loan',
+            'site_survey_notes' => 'nullable|string',
+            'site_survey_at' => 'nullable|date',
+            'documents' => 'nullable|array',
             'tags' => 'nullable|array',
             'documents' => 'nullable|array',
         ]);
@@ -202,6 +206,10 @@ class CrmLeadController extends Controller
             'status' => 'nullable|string|in:new,contacted,qualified,unqualified,converted,lost',
             'lost_reason' => 'nullable|string|max:255',
             'notes' => 'nullable|string',
+            'payment_mode' => 'nullable|in:cash,loan',
+            'site_survey_notes' => 'nullable|string',
+            'site_survey_at' => 'nullable|date',
+            'documents' => 'nullable|array',
             'tags' => 'nullable|array',
             'documents' => 'nullable|array',
         ]);
