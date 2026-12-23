@@ -810,6 +810,8 @@ Route::middleware('auth:sanctum')->group(function () use ($registerAppRoutes) {
     Route::get('/projects', [ProjectController::class, 'index']);
     Route::post('/projects', [ProjectController::class, 'store']);
     Route::post('/projects/{id}/progress', [ProjectController::class, 'updateProgress']);
+    Route::post('/projects/{id}/quality', [ProjectController::class, 'updateQuality']);
+    Route::post('/projects/{id}/service', [ProjectController::class, 'updateService']);
     Route::get('/projects/{id}', [ProjectController::class, 'show']);
     Route::put('/projects/{id}', [ProjectController::class, 'update']);
     Route::delete('/projects/{id}', [ProjectController::class, 'destroy']);

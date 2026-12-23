@@ -276,4 +276,51 @@ class ProjectController extends Controller
             'data' => $project->fresh(),
         ]);
     }
+
+    /**
+     * Phase 5: Quality Engineer inspection update.
+     */
+    public function updateQuality(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'quality_status' => 'required|in:pending,passed,failed',
+            'quality_notes' => 'nullable|string',
+        ]);
+
+        $project = Project::findOrFail($id);
+        $project->update([
+            'quality_status' => $validated['quality_status'],
+            'quality_notes' => $validated['quality_notes'] ?? $project->quality_notes,
+            'quality_checked_at' => now(),
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Quality inspection updated: ' . $validated['quality_status'],
+            'data' => $project->fresh(),
+        ]);
+    }
+
+    /**
+     * Phase 5: Services Engineer post-completion service update.
+     */
+    public function updateService(Request $request, int $id): JsonResponse
+    {
+        $validated = $request->validate([
+            'service_status' => 'required|in:pending,scheduled,completed',
+            'service_notes' => 'nullable|string',
+        ]);
+
+        $project = Project::findOrFail($id);
+        $project->update([
+            'service_status' => $validated['service_status'],
+            'service_notes' => $validated['service_notes'] ?? $project->service_notes,
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Service status updated: ' . $validated['service_status'],
+            'data' => $project->fresh(),
+        ]);
+    }
 }
